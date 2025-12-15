@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if produto else 'Novo' }} Produto{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">{{ 'Editar' if produto else 'Novo' }} Produto</h1>
+
+    <form method="POST" class="bg-white rounded-lg shadow p-6">
+        <div class="mb-4">
+            <label for="nome" class="block text-sm font-medium text-gray-700 mb-2">Nome:</label>
+            <input type="text" id="nome" name="nome" value="{{ produto.nome if produto else '' }}" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <label for="preco" class="block text-sm font-medium text-gray-700 mb-2">Preço:</label>
+                <input type="number" step="0.01" id="preco" name="preco" value="{{ produto.preco if produto else '' }}" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label for="estoque" class="block text-sm font-medium text-gray-700 mb-2">Estoque:</label>
+                <input type="number" id="estoque" name="estoque" value="{{ produto.estoque if produto else '' }}" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        
+        <div class="mb-6">
+            <label for="loja_id" class="block text-sm font-medium text-gray-700 mb-2">Loja:</label>
+            <select id="loja_id" name="loja_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Selecione uma loja</option>
+                {% for loja in lojas %}
+                    <option value="{{ loja.id }}" {% if produto and produto.loja_id == loja.id %}selected{% endif %}>
+                        {{ loja.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">Salvar</button>
+            <a href="{{ url_for('produtos.index') }}" class="flex-1 text-center bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
