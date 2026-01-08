@@ -29,11 +29,19 @@
             <tbody class="divide-y divide-gray-200">
                 {% for cliente in clientes %}
                 <tr>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ cliente.nome }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold text-sm mr-3">
+                                {{ cliente.nome[0].upper() }}
+                            </div>
+                            <div class="text-sm font-medium text-gray-900">{{ cliente.nome }}</div>
+                        </div>
+                    </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ cliente.telefone }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ cliente.email or '-' }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <a href="{{ url_for('clientes.edit', id=cliente.id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Editar</a>
+                        <a href="{{ url_for('clientes.view', id=cliente.id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Ver</a>
+                        <a href="{{ url_for('clientes.edit', id=cliente.id) }}" class="text-green-600 hover:text-green-900 mr-3">Editar</a>
                         <form method="POST" action="{{ url_for('clientes.delete', id=cliente.id) }}" class="inline" onsubmit="return confirm('Tem certeza que deseja remover este cliente?')">
                             <button type="submit" class="text-red-600 hover:text-red-900">Remover</button>
                         </form>

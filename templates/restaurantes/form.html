@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if restaurante else 'Novo' }} Restaurante - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center mb-6">
+                {% if restaurante %}
+                <div class="relative mr-4">
+                    <img src="{{ avatar_url('restaurant', restaurante.id) }}" alt="{{ restaurante.nome }}" class="h-16 w-16 rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div class="h-16 w-16 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xl" style="display:none">{{ restaurante.nome[0].upper() if restaurante.nome else 'R' }}</div>
+                </div>
+                {% else %}
+                <div class="h-12 w-12 rounded-full bg-blue-500 flex items-center justify-center mr-4">
+                    <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H9m0 0H5m0 0h2M7 7h10M7 11h10M7 15h10"></path>
+                    </svg>
+                </div>
+                {% endif %}
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        {{ 'Editar Restaurante' if restaurante else 'Novo Restaurante' }}
+                    </h1>
+                    <p class="text-sm text-gray-500">
+                        {{ 'Atualize as informações do restaurante' if restaurante else 'Preencha os dados do novo restaurante' }}
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-6" id="restauranteForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label for="nome" class="block text-sm font-medium text-gray-700">Nome do Restaurante *</label>
+                        <input 
+                            type="text" 
+                            name="nome" 
+                            id="nome" 
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.nome if restaurante else request.form.nome or '' }}"
+                            placeholder="Nome do restaurante"
+                        >
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="endereco" class="block text-sm font-medium text-gray-700">Endereço *</label>
+                        <input 
+                            type="text" 
+                            name="endereco" 
+                            id="endereco" 
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.endereco if restaurante else request.form.endereco or '' }}"
+                            placeholder="Endereço completo"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="telefone" class="block text-sm font-medium text-gray-700">Telefone *</label>
+                        <input 
+                            type="tel" 
+                            name="telefone" 
+                            id="telefone" 
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.telefone if restaurante else request.form.telefone or '' }}"
+                            placeholder="(11) 99999-9999"
+                            oninput="maskPhone(this)"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input 
+                            type="email" 
+                            name="email" 
+                            id="email"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.email if restaurante else request.form.email or '' }}"
+                            placeholder="contato@restaurante.com"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="capacidade_total" class="block text-sm font-medium text-gray-700">Capacidade Total *</label>
+                        <input 
+                            type="number" 
+                            name="capacidade_total" 
+                            id="capacidade_total" 
+                            required
+                            min="1"
+                            max="1000"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.capacidade_total if restaurante else request.form.capacidade_total or '50' }}"
+                        >
+                        <p class="mt-1 text-xs text-gray-500">Número máximo de pessoas</p>
+                    </div>
+
+                    <div>
+                        <label for="horario_abertura" class="block text-sm font-medium text-gray-700">Horário de Abertura *</label>
+                        <input 
+                            type="time" 
+                            name="horario_abertura" 
+                            id="horario_abertura" 
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.horario_abertura if restaurante else request.form.horario_abertura or '11:00' }}"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="horario_fechamento" class="block text-sm font-medium text-gray-700">Horário de Fechamento *</label>
+                        <input 
+                            type="time" 
+                            name="horario_fechamento" 
+                            id="horario_fechamento" 
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            value="{{ restaurante.horario_fechamento if restaurante else request.form.horario_fechamento or '23:00' }}"
+                        >
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="descricao" class="block text-sm font-medium text-gray-700">Descrição</label>
+                        <textarea 
+                            name="descricao" 
+                            id="descricao" 
+                            rows="3"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            placeholder="Descrição do restaurante, especialidades, etc."
+                        >{{ restaurante.descricao if restaurante else request.form.descricao or '' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-6">
+                    <a 
+                        href="{{ url_for('restaurantes.index') }}" 
+                        class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                    >
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Cancelar
+                    </a>
+                    
+                    <button 
+                        type="submit" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+                    >
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        {{ 'Atualizar' if restaurante else 'Criar' }} Restaurante
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validação do formulário
+document.getElementById('restauranteForm').addEventListener('submit', function(e) {
+    const nome = document.getElementById('nome').value.trim();
+    const endereco = document.getElementById('endereco').value.trim();
+    const telefone = document.getElementById('telefone').value.trim();
+    const capacidade = document.getElementById('capacidade_total').value;
+    const abertura = document.getElementById('horario_abertura').value;
+    const fechamento = document.getElementById('horario_fechamento').value;
+    
+    if (!nome || !endereco || !telefone || !capacidade || !abertura || !fechamento) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return false;
+    }
+    
+    if (parseInt(capacidade) < 1) {
+        e.preventDefault();
+        alert('A capacidade deve ser maior que zero.');
+        return false;
+    }
+    
+    // Verifica se horário de fechamento é depois do de abertura
+    if (fechamento <= abertura) {
+        e.preventDefault();
+        alert('O horário de fechamento deve ser posterior ao horário de abertura.');
+        return false;
+    }
+});
+
+// Focus no primeiro campo
+document.getElementById('nome').focus();
+</script>
+{% endblock %}

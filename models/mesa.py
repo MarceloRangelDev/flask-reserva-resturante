@@ -1,4 +1,5 @@
 from models.database import get_db
+import uuid
 
 class Mesa:
     """Modelo para gerenciar mesas dos restaurantes"""
@@ -22,12 +23,13 @@ class Mesa:
     @staticmethod
     def create(numero, capacidade, restaurante_id):
         """Cria uma nova mesa para um restaurante"""
+        mesa_id = str(uuid.uuid4())
         with get_db() as conn:
             try:
-                cursor = conn.execute('INSERT INTO mesas (numero, capacidade, restaurante_id) VALUES (?, ?, ?)',
-                            (numero, capacidade, restaurante_id))
+                conn.execute('INSERT INTO mesas (id, numero, capacidade, restaurante_id) VALUES (?, ?, ?, ?)',
+                            (mesa_id, numero, capacidade, restaurante_id))
                 conn.commit()
-                return cursor.lastrowid
+                return mesa_id
             except Exception as e:
                 # Trata erro de mesa duplicada (mesmo número no mesmo restaurante)
                 if "UNIQUE constraint failed" in str(e):

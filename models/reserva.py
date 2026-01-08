@@ -1,5 +1,6 @@
 from models.database import get_db
 from datetime import datetime, date, time
+import uuid
 
 class Reserva:
     """Modelo para gerenciar reservas do sistema"""
@@ -88,15 +89,16 @@ class Reserva:
     @staticmethod
     def create(cliente_id, restaurante_id, data_reserva, hora_reserva, numero_pessoas, mesa_id=None, observacoes=None):
         """Cria uma nova reserva no sistema"""
+        reserva_id = str(uuid.uuid4())
         with get_db() as conn:
-            cursor = conn.execute('''INSERT INTO reservas 
-                                    (cliente_id, restaurante_id, data_reserva, hora_reserva, 
-                                     numero_pessoas, mesa_id, observacoes) 
-                                    VALUES (?, ?, ?, ?, ?, ?, ?)''',
-                        (cliente_id, restaurante_id, data_reserva, hora_reserva, 
+            conn.execute('''INSERT INTO reservas 
+                           (id, cliente_id, restaurante_id, data_reserva, hora_reserva, 
+                            numero_pessoas, mesa_id, observacoes) 
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
+                        (reserva_id, cliente_id, restaurante_id, data_reserva, hora_reserva, 
                          numero_pessoas, mesa_id, observacoes))
             conn.commit()
-            return cursor.lastrowid
+            return reserva_id
 
     @staticmethod
     def update(id, cliente_id, restaurante_id, data_reserva, hora_reserva, numero_pessoas, mesa_id=None, observacoes=None, status='confirmada'):
@@ -154,3 +156,47 @@ class Reserva:
         capacidade_disponivel = Restaurante.get_available_capacity(restaurante_id, data_reserva, hora_reserva)
         
         return capacidade_disponivel >= numero_pessoas
+    
+    @staticmethod
+    def get_stats_restaurante(restaurante_id):
+        """Retorna estatísticas do restaurante"""
+        from datetime import date, datetime
+        
+        hoje = date.today()
+        primeiro_dia_mes = hoje.replace(day=1)
+        
+        with get_db() as conn:
+            # Reservas hoje
+            reservas_hoje = conn.execute('''
+                SELECT COUNT(*) FROM reservas 
+                WHERE restaurante_id = ? AND data_reserva = ? AND status = 'confirmada'
+            ''', (restaurante_id, hoje.strftime('%Y-%m-%d'))).fetchone()[0]
+            
+            # Reservas este mês
+            reservas_mes = conn.execute('''
+                SELECT COUNT(*) FROM reservas 
+                WHERE restaurante_id = ? AND data_reserva >= ? AND status = 'confirmada'
+            ''', (restaurante_id, primeiro_dia_mes.strftime('%Y-%m-%d'))).fetchone()[0]
+            
+            # Pessoas reservadas hoje
+            pessoas_hoje = conn.execute('''
+                SELECT COALESCE(SUM(numero_pessoas), 0) FROM reservas 
+                WHERE restaurante_id = ? AND data_reserva = ? AND status = 'confirmada'
+            ''', (restaurante_id, hoje.strftime('%Y-%m-%d'))).fetchone()[0]
+            
+            # Capacidade total do restaurante
+            capacidade = conn.execute(
+                'SELECT capacidade_total FROM restaurantes WHERE id = ?', 
+                (restaurante_id,)
+            ).fetchone()[0]
+            
+            # Taxa de ocupação hoje
+            taxa_ocupacao = round((pessoas_hoje / capacidade * 100), 1) if capacidade > 0 else 0
+            
+        return {
+            'reservas_hoje': reservas_hoje,
+            'reservas_mes': reservas_mes,
+            'taxa_ocupacao': taxa_ocupacao,
+            'pessoas_hoje': pessoas_hoje,
+            'capacidade_total': capacidade
+        }

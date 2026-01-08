@@ -1,4 +1,6 @@
-from models.database import get_db
+from models.database import get_db, generate_default_avatar
+import uuid
+import base64
 
 class Restaurante:
     """Modelo para gerenciar restaurantes no sistema"""
@@ -32,14 +34,18 @@ class Restaurante:
     def create(nome, endereco, telefone, email=None, capacidade_total=50, 
               horario_abertura='11:00', horario_fechamento='23:00', descricao=None):
         """Cria um novo restaurante no sistema"""
+        restaurante_id = str(uuid.uuid4())
+        avatar_blob = generate_default_avatar(nome)
+        
         with get_db() as conn:
             conn.execute('''INSERT INTO restaurantes 
-                           (nome, endereco, telefone, email, capacidade_total, 
-                            horario_abertura, horario_fechamento, descricao) 
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
-                        (nome, endereco, telefone, email, capacidade_total, 
-                         horario_abertura, horario_fechamento, descricao))
+                           (id, nome, endereco, telefone, email, capacidade_total, 
+                            horario_abertura, horario_fechamento, descricao, avatar) 
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                        (restaurante_id, nome, endereco, telefone, email, capacidade_total, 
+                         horario_abertura, horario_fechamento, descricao, avatar_blob))
             conn.commit()
+            return restaurante_id
 
     @staticmethod
     def update(id, nome, endereco, telefone, email=None, capacidade_total=50,
@@ -81,3 +87,20 @@ class Restaurante:
             ''', (restaurante_id, data_reserva, hora_reserva)).fetchone()[0]
             
             return capacidade_total - reservas_existentes
+    
+    @staticmethod
+    def get_avatar_base64(restaurante_id):
+        """Retorna avatar do restaurante em base64"""
+        with get_db() as conn:
+            result = conn.execute('SELECT avatar FROM restaurantes WHERE id = ?', (restaurante_id,)).fetchone()
+            if result and result['avatar']:
+                return base64.b64encode(result['avatar']).decode('utf-8')
+        return None
+    
+    @staticmethod
+    def update_avatar(restaurante_id, avatar_blob):
+        """Atualiza avatar do restaurante"""
+        with get_db() as conn:
+            conn.execute('UPDATE restaurantes SET avatar = ? WHERE id = ?', (avatar_blob, restaurante_id))
+            conn.commit()
+        return True

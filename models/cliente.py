@@ -1,4 +1,5 @@
 from models.database import get_db
+import uuid
 
 class Cliente:
     """Modelo para gerenciar clientes do sistema de reservas"""
@@ -38,11 +39,12 @@ class Cliente:
     @staticmethod
     def create(nome, telefone, email=None):
         """Cria um novo cliente no sistema"""
+        cliente_id = str(uuid.uuid4())
         with get_db() as conn:
-            cursor = conn.execute('INSERT INTO clientes (nome, telefone, email) VALUES (?, ?, ?)',
-                        (nome, telefone, email))
+            conn.execute('INSERT INTO clientes (id, nome, telefone, email) VALUES (?, ?, ?, ?)',
+                        (cliente_id, nome, telefone, email))
             conn.commit()
-            return cursor.lastrowid  # Retorna o ID do cliente criado
+            return cliente_id
 
     @staticmethod
     def update(id, nome, telefone, email=None):

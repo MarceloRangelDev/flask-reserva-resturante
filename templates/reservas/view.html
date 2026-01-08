@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Reserva #{{ reserva.id }} - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Reserva #{{ reserva.id }}</h1>
+                <p class="text-gray-600 mt-1">{{ reserva.restaurante_nome }}</p>
+                <div class="mt-2 flex items-center space-x-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                        {% if reserva.status == 'confirmada' %}bg-green-100 text-green-800
+                        {% elif reserva.status == 'cancelada' %}bg-red-100 text-red-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ reserva.status|title }}
+                    </span>
+                    <span class="text-sm text-gray-500">
+                        {{ reserva.data_reserva }} às {{ reserva.hora_reserva }}
+                    </span>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                {% if reserva.status == 'confirmada' %}
+                    <form method="POST" action="{{ url_for('reservas.finish', id=reserva.id) }}" class="inline">
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium" onclick="return confirm('Confirmar finalização da reserva?')">
+                            Finalizar
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('reservas.cancel', id=reserva.id) }}" class="inline">
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium" onclick="return confirm('Confirmar cancelamento da reserva?')">
+                            Cancelar
+                        </button>
+                    </form>
+                {% endif %}
+                <a href="{{ url_for('reservas.edit', id=reserva.id) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    Editar
+                </a>
+                <a href="{{ url_for('reservas.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Reservation Info -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Detalhes da Reserva</h2>
+            <dl class="space-y-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Data e Hora</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.data_reserva }} às {{ reserva.hora_reserva }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Número de Pessoas</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.numero_pessoas }} pessoa(s)</dd>
+                </div>
+                {% if reserva.mesa_numero %}
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Mesa</dt>
+                    <dd class="mt-1 text-sm text-gray-900">Mesa {{ reserva.mesa_numero }}</dd>
+                </div>
+                {% endif %}
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                    <dd class="mt-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                            {% if reserva.status == 'confirmada' %}bg-green-100 text-green-800
+                            {% elif reserva.status == 'cancelada' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ reserva.status|title }}
+                        </span>
+                    </dd>
+                </div>
+                {% if reserva.observacoes %}
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Observações</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.observacoes }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Informações do Cliente</h2>
+            <dl class="space-y-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Nome</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.cliente_nome }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Telefone</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.cliente_telefone }}</dd>
+                </div>
+                {% if reserva.cliente_email %}
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Email</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.cliente_email }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+            <div class="mt-4">
+                <a href="{{ url_for('clientes.view', id=reserva.cliente_id) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    Ver perfil do cliente
+                </a>
+            </div>
+        </div>
+
+        <!-- Restaurant Info -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Informações do Restaurante</h2>
+            <dl class="space-y-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Nome</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.restaurante_nome }}</dd>
+                </div>
+            </dl>
+            <div class="mt-4">
+                <a href="{{ url_for('restaurantes.view', id=reserva.restaurante_id) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    Ver detalhes do restaurante
+                </a>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Informações do Sistema</h2>
+            <dl class="space-y-4">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Criada em</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.created_at[:19] if reserva.created_at else 'N/A' }}</dd>
+                </div>
+                {% if reserva.updated_at and reserva.updated_at != reserva.created_at %}
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Última atualização</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ reserva.updated_at[:19] }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}

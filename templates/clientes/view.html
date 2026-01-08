@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cliente.nome }} - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-start">
+            <div class="flex items-start">
+                <div class="w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xl mr-4">
+                    {{ cliente.nome[0].upper() }}
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">{{ cliente.nome }}</h1>
+                    <p class="text-gray-600 mt-1">{{ cliente.telefone }}</p>
+                    {% if cliente.email %}
+                    <p class="text-gray-600">{{ cliente.email }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <a href="{{ url_for('clientes.edit', id=cliente.id) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    Editar
+                </a>
+                <a href="{{ url_for('clientes.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Contact Info -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Informações de Contato</h2>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Nome Completo</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ cliente.nome }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Telefone</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ cliente.telefone }}</dd>
+                    </div>
+                    {% if cliente.email %}
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Email</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ cliente.email }}</dd>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Cliente desde</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ cliente.created_at[:10] if cliente.created_at else 'N/A' }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <!-- Reservas -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Histórico de Reservas</h2>
+                {% if reservas %}
+                    <div class="space-y-4">
+                        {% for reserva in reservas %}
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-medium text-gray-900">{{ reserva.restaurante_nome }}</h3>
+                                    <p class="text-sm text-gray-600">{{ reserva.data_reserva }} às {{ reserva.hora_reserva }}</p>
+                                    <p class="text-sm text-gray-600">{{ reserva.numero_pessoas }} pessoa(s)</p>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                    {% if reserva.status == 'confirmada' %}bg-green-100 text-green-800
+                                    {% elif reserva.status == 'cancelada' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ reserva.status|title }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-500 text-center py-8">Nenhuma reserva encontrada</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Quick Actions -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Ações Rápidas</h2>
+                <div class="space-y-3">
+                    <a href="{{ url_for('reservas.create') }}?cliente_id={{ cliente.id }}" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium text-center block">
+                        Nova Reserva
+                    </a>
+                    <a href="{{ url_for('reservas.index') }}?cliente_nome={{ cliente.nome }}" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium text-center block">
+                        Ver Reservas
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Estatísticas</h2>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Total de Reservas</span>
+                        <span class="text-sm font-medium text-gray-900">{{ reservas|length }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Reservas Confirmadas</span>
+                        <span class="text-sm font-medium text-gray-900">{{ reservas|selectattr('status', 'equalto', 'confirmada')|list|length }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Reservas Canceladas</span>
+                        <span class="text-sm font-medium text-gray-900">{{ reservas|selectattr('status', 'equalto', 'cancelada')|list|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

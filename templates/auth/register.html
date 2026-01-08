@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-500">
+                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                </svg>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Criar nova conta
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Ou
+                <a href="{{ url_for('auth.login') }}" class="font-medium text-accent hover:text-blue-500">
+                    faça login se já tem uma conta
+                </a>
+            </p>
+        </div>
+        
+        <form class="mt-8 space-y-6" method="POST" id="registerForm">
+            <div class="space-y-4">
+                <div>
+                    <label for="nome" class="block text-sm font-medium text-gray-700">Nome completo</label>
+                    <input 
+                        id="nome" 
+                        name="nome" 
+                        type="text" 
+                        required 
+                        class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-accent focus:border-accent sm:text-sm" 
+                        placeholder="Seu nome completo"
+                        value="{{ request.form.nome or '' }}"
+                        minlength="2"
+                        maxlength="100"
+                    >
+                    <p class="mt-1 text-xs text-gray-500">Mínimo 2 caracteres</p>
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input 
+                        id="email" 
+                        name="email" 
+                        type="email" 
+                        required 
+                        class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-accent focus:border-accent sm:text-sm" 
+                        placeholder="seu@email.com"
+                        value="{{ request.form.email or '' }}"
+                    >
+                </div>
+                
+                <div>
+                    <label for="cpf" class="block text-sm font-medium text-gray-700">CPF</label>
+                    <input 
+                        id="cpf" 
+                        name="cpf" 
+                        type="text" 
+                        required 
+                        class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-accent focus:border-accent sm:text-sm" 
+                        placeholder="000.000.000-00"
+                        value="{{ request.form.cpf or '' }}"
+                        maxlength="14"
+                        oninput="maskCPF(this)"
+                    >
+                    <p class="mt-1 text-xs text-gray-500">Usado para recuperação de senha</p>
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Senha</label>
+                    <input 
+                        id="password" 
+                        name="password" 
+                        type="password" 
+                        required 
+                        class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-accent focus:border-accent sm:text-sm" 
+                        placeholder="Sua senha"
+                        minlength="6"
+                    >
+                    <div class="mt-1 text-xs text-gray-500">
+                        <p>A senha deve ter:</p>
+                        <ul class="list-disc list-inside ml-2">
+                            <li>Pelo menos 6 caracteres</li>
+                            <li>Pelo menos uma letra</li>
+                            <li>Pelo menos um número</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirmar senha</label>
+                    <input 
+                        id="confirm_password" 
+                        name="confirm_password" 
+                        type="password" 
+                        required 
+                        class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-accent focus:border-accent sm:text-sm" 
+                        placeholder="Confirme sua senha"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <button 
+                    type="submit" 
+                    class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out"
+                >
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <svg class="h-5 w-5 text-green-500 group-hover:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                        </svg>
+                    </span>
+                    Criar conta
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Validação do CPF
+function validateCPF(cpf) {
+    cpf = cpf.replace(/[^\d]+/g, '');
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+    
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+        sum += parseInt(cpf.charAt(i)) * (10 - i);
+    }
+    let remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    if (remainder !== parseInt(cpf.charAt(9))) return false;
+    
+    sum = 0;
+    for (let i = 0; i < 10; i++) {
+        sum += parseInt(cpf.charAt(i)) * (11 - i);
+    }
+    remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    if (remainder !== parseInt(cpf.charAt(10))) return false;
+    
+    return true;
+}
+
+// Validação da senha
+function validatePassword(password) {
+    if (password.length < 6) return false;
+    if (!/[A-Za-z]/.test(password)) return false;
+    if (!/[0-9]/.test(password)) return false;
+    return true;
+}
+
+// Validação do formulário
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const cpf = document.getElementById('cpf').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    
+    // Validação de campos obrigatórios
+    if (!nome || !email || !cpf || !password || !confirmPassword) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return false;
+    }
+    
+    // Validação do nome
+    if (nome.length < 2) {
+        e.preventDefault();
+        alert('O nome deve ter pelo menos 2 caracteres.');
+        return false;
+    }
+    
+    // Validação do email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Por favor, insira um email válido.');
+        return false;
+    }
+    
+    // Validação do CPF
+    if (!validateCPF(cpf)) {
+        e.preventDefault();
+        alert('Por favor, insira um CPF válido.');
+        return false;
+    }
+    
+    // Validação da senha
+    if (!validatePassword(password)) {
+        e.preventDefault();
+        alert('A senha deve ter pelo menos 6 caracteres, incluindo pelo menos uma letra e um número.');
+        return false;
+    }
+    
+    // Confirmação de senha
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('As senhas não coincidem.');
+        return false;
+    }
+});
+
+// Feedback visual da validação da senha
+document.getElementById('password').addEventListener('input', function() {
+    const password = this.value;
+    const isValid = validatePassword(password);
+    
+    if (password.length > 0) {
+        if (isValid) {
+            this.classList.remove('border-red-300');
+            this.classList.add('border-green-300');
+        } else {
+            this.classList.remove('border-green-300');
+            this.classList.add('border-red-300');
+        }
+    } else {
+        this.classList.remove('border-red-300', 'border-green-300');
+    }
+});
+
+// Feedback visual da confirmação de senha
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (confirmPassword.length > 0) {
+        if (password === confirmPassword) {
+            this.classList.remove('border-red-300');
+            this.classList.add('border-green-300');
+        } else {
+            this.classList.remove('border-green-300');
+            this.classList.add('border-red-300');
+        }
+    } else {
+        this.classList.remove('border-red-300', 'border-green-300');
+    }
+});
+
+// Focus no primeiro campo
+document.getElementById('nome').focus();
+</script>
+{% endblock %}
