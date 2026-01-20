@@ -1,11 +1,16 @@
 from flask import Flask, redirect, url_for, render_template, send_file, request, flash, jsonify
+from flask_smorest import Api
 from models.database import init_db
 from models.usuario import Usuario
 from models.restaurante import Restaurante
-from routes.auth_routes import auth_bp
-from routes.restaurante_routes import restaurantes_bp
-from routes.cliente_routes import clientes_bp
-from routes.reserva_routes import reservas_bp
+# from routes.auth_routes import auth_bps
+# from routes.restaurante_routes import restaurantes_bps
+# from routes.cliente_routes import clientes_bps
+# from routes.reserva_routes import reservas_bps
+from resources.auth_resource import auth_blp
+from resources.cliente_resource import cliente_blp
+from resources.restaurante_resource import restaurante_blp
+from resources.reserva_resource import reserva_blp
 from auth import get_current_user
 from utils.avatar_helper import avatar_url, avatar_img_tag
 import os
@@ -18,17 +23,31 @@ app = Flask(__name__)
 # Configurações de segurança
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'sua_chave_secreta_super_segura_aqui_2024')
 
-app.config["OPENAPI_VERSION"] = "3.0.2"
-app.config["OPENAPI_URL_PREFIX"] = "/api"
-app.config["OPENAPI_SWAGGER_UI_PATH"] = "/docs"
+app.config["PROPAGATE_EXCEPTIONS"] = True
+app.config["API_TITLE"] = "Minha API"
+app.config["API_VERSION"] = "v1"
+app.config["OPENAPI_VERSION"] = "3.0.3"
+app.config["OPENAPI_URL_PREFIX"] = "/docs"
+app.config["OPENAPI_SWAGGER_UI_PATH"] = "/swagger-ui"
 app.config["OPENAPI_SWAGGER_UI_URL"] = "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
 
 
+
 # Registra blueprints
-app.register_blueprint(auth_bp)
-app.register_blueprint(restaurantes_bp)
-app.register_blueprint(clientes_bp)
-app.register_blueprint(reservas_bp)
+# app.register_blueprint(auth_bps)
+# app.register_blueprint(restaurantes_bps)
+# app.register_blueprint(clientes_bps)
+# app.register_blueprint(reservas_bps)
+
+# Inicializar API
+api = Api(app)
+
+# Registrar blueprints
+api.register_blueprint(auth_blp)
+api.register_blueprint(cliente_blp)
+api.register_blueprint(restaurante_blp)
+api.register_blueprint(reserva_blp)
+
 
 # Context processor para disponibilizar usuário atual em todos os templates
 @app.context_processor

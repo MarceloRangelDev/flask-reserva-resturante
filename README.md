@@ -62,8 +62,87 @@ python -m venv .venv
 .venv\Scripts\activate
 ```
 
+# Como usar pip freeze
+Abra o terminal ou prompt de comando no seu ambiente virtual.
+Execute o comando:
+Para ver a lista: `pip freeze`
+Para salvar em um arquivo (prática recomendada): 
 ```bash
-# Instalar dependências
+pip freeze > requirements.txt
+```
+Para instalar a partir do arquivo: 
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+# Instalar depfrom app import create_app, db
+from app.models import User, Vehicle, Infraction, InfractionType, InfractionStatus
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+app = create_app()
+
+with app.app_context():
+    # 1. Buscar veículo existente
+    vehicle = Vehicle.query.filter_by(plate='ABC1234').first()
+    if not vehicle:
+        print("❌ Crie um veículo primeiro!")
+    else:
+        # 2. Criar infração
+        infraction = Infraction(
+            auto_number='AIT1234567890',
+            vehicle_plate=vehicle.plate,
+            infraction_code='574-10',  # Avançar sinal vermelho
+            infraction_type=InfractionType.GRAVISSIMA,
+            description='Avançar o sinal vermelho do semáforo',
+            location='Av. Paulista, 1000 - São Paulo/SP',
+            date_occurred=datetime.utcnow() - timedelta(days=10),
+            date_notified=datetime.utcnow() - timedelta(days=5),
+            date_due=datetime.utcnow() + timedelta(days=55),  # 60 dias após notificação
+            original_value=Decimal('293.47'),  # Valor real CTB
+            points=7  # Gravíssima
+        )
+
+        # Calcular desconto
+        infraction.discounted_value = infraction.calculate_discount()
+
+        db.session.add(infraction)
+        db.session.commit()
+
+        print(f"✅ Infração criada: {infraction.auto_number}")
+        print(f"   Veículo: {infraction.vehicle_plate}")
+        print(f"   Tipo: {infraction.infraction_type.value}")
+        print(f"   Valor original: R$ {infraction.original_value}")
+        print(f"   Valor com desconto: R$ {infraction.discounted_value}")
+
+        # 3. Testar métodos
+        print(f"\n🔍 Testes:")
+        print(f"   Desconto válido? {infraction.is_discount_valid()}")
+        print(f"   Vencida? {infraction.is_overdue()}")
+        print(f"   Dias até vencimento: {infraction.days_until_deadline()}")
+        print(f"   Valor a pagar: R$ {infraction.get_applicable_value()}")
+        print(f"   Pontos CNH: {infraction.points}")
+
+        # 4. Testar to_dict()
+        print(f"\n📄 to_dict():")
+        import json
+        print(json.dumps(infraction.to_dict(include_vehicle=True), indent=2, ensure_ascii=False))
+
+        # 5. Testar relacionamento reverso
+        print(f"\n🚗 Infrações do veículo {vehicle.plate}:")
+        for inf in vehicle.infractions:
+            print(f"   - {inf.auto_number}: {inf.description[:50]}...")
+
+        # 6. Testar marcar como pago
+        print(f"\n💰 Testando pagamento:")
+        infraction.mark_as_paid(receipt='COMPROVANTE-12345')
+        db.session.commit()
+        print(f"   Status: {infraction.status.value}")
+        print(f"   Data pagamento: {infraction.payment_date}")
+        print(f"   Comprovante: {infraction.payment_receipt}")
+
+        print("\n🎉 Todos os testes passaram!")endências
 pip install -r requirements.txt
 ```
 

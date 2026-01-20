@@ -2,9 +2,9 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from auth import token_required
 from models.cliente import Cliente
 
-clientes_bp = Blueprint('clientes', __name__, url_prefix='/clientes')
+clientes_bps = Blueprint('clientes', __name__, url_prefix='/clientes')
 
-@clientes_bp.route('/')
+@clientes_bps.route('/')
 @token_required
 def index():
     """Lista todos os clientes com paginação e busca"""
@@ -32,7 +32,7 @@ def index():
         flash(f'Erro ao carregar clientes: {str(e)}', 'error')
         return render_template('clientes/index.html', clientes=[], total=0)
 
-@clientes_bp.route('/create', methods=['GET', 'POST'])
+@clientes_bps.route('/create', methods=['GET', 'POST'])
 @token_required
 def create():
     """Cria um novo cliente"""
@@ -55,7 +55,7 @@ def create():
     
     return render_template('clientes/form.html')
 
-@clientes_bp.route('/edit/<string:id>', methods=['GET', 'POST'])
+@clientes_bps.route('/edit/<string:id>', methods=['GET', 'POST'])
 @token_required
 def edit(id):
     """Edita um cliente existente"""
@@ -83,7 +83,7 @@ def edit(id):
     
     return render_template('clientes/form.html', cliente=cliente)
 
-@clientes_bp.route('/delete/<string:id>', methods=['POST'])
+@clientes_bps.route('/delete/<string:id>', methods=['POST'])
 @token_required
 def delete(id):
     """Remove um cliente"""
@@ -99,7 +99,7 @@ def delete(id):
     
     return redirect(url_for('clientes.index'))
 
-@clientes_bp.route('/view/<string:id>')
+@clientes_bps.route('/view/<string:id>')
 @token_required
 def view(id):
     """Visualiza detalhes de um cliente e suas reservas"""

@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from models.usuario import Usuario
 
-auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+auth_bps = Blueprint('auth', __name__, url_prefix='/auth')
 
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@auth_bps.route('/login', methods=['GET', 'POST'])
 def login():
     """Página e processamento de login"""
     if request.method == 'POST':
@@ -37,7 +37,7 @@ def login():
     
     return render_template('auth/login.html')
 
-@auth_bp.route('/register', methods=['GET', 'POST'])
+@auth_bps.route('/register', methods=['GET', 'POST'])
 def register():
     """Página e processamento de cadastro"""
     if request.method == 'POST':
@@ -68,7 +68,7 @@ def register():
     
     return render_template('auth/register.html')
 
-@auth_bp.route('/forgot-password', methods=['GET', 'POST'])
+@auth_bps.route('/forgot-password', methods=['GET', 'POST'])
 def forgot_password():
     """Página e processamento de recuperação de senha"""
     if request.method == 'POST':
@@ -97,14 +97,14 @@ def forgot_password():
     
     return render_template('auth/forgot_password.html')
 
-@auth_bp.route('/logout')
+@auth_bps.route('/logout')
 def logout():
     """Logout do usuário"""
     session.clear()
     flash('Logout realizado com sucesso', 'info')
     return redirect(url_for('auth.login'))
 
-@auth_bp.route('/profile', methods=['GET', 'POST'])
+@auth_bps.route('/profile', methods=['GET', 'POST'])
 def profile():
     """Página de perfil do usuário"""
     from auth import get_current_user
@@ -154,7 +154,7 @@ def profile():
     
     return render_template('auth/profile.html', user=current_user)
 
-@auth_bp.route('/change-password', methods=['GET', 'POST'])
+@auth_bps.route('/change-password', methods=['GET', 'POST'])
 def change_password():
     """Página para alterar senha"""
     from auth import get_current_user
